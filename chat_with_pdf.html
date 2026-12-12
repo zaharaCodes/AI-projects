@@ -204,7 +204,8 @@
   // ---------- STEP 2: clean + chunk ----------
   function cleanText(text) {
     return text
-      .replace(/[\u2300-\u23FF\uFFFD\uE000-\uF8FF]/g, " ")   // junk math-bracket glyphs
+      // junk glyphs: private-use (any plane), control, unassigned, broken chars, math-bracket pieces
+      .replace(/[\p{Co}\p{Cc}\p{Cn}\p{Cs}\uFFFD\u2300-\u23FF]/gu, " ")
       .replace(/\u00A8\s?([aouAOU])/g, (m, c) => ({ a: "ä", o: "ö", u: "ü", A: "Ä", O: "Ö", U: "Ü" }[c]))
       .replace(/(\w)- (\w)/g, "$1$2")
       .replace(/\s+/g, " ")
@@ -733,7 +734,7 @@
 
   // Key = SHA-256 of the file contents + a version tag (changes if chunking or the model changes)
   async function cacheKey(file) {
-    const VERSION = "v3|MiniLM-L6|800|150";
+    const VERSION = "v4|MiniLM-L6|800|150";
     try {
       const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
       return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("") + "|" + VERSION;
